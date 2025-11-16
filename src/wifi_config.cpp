@@ -751,17 +751,17 @@ void WifiProvisioner::handleApiSettingsPost() {
   updated.birdsongUrl.trim();
   updated.apiKey = String(doc["birdsong"]["api_key"] | "");
   updated.apiKey.trim();
-  if (doc["recording"].containsKey("quality")) {
-    const char* q = doc["recording"]["quality"] | nullptr;
-    if (q) {
-      updated.recordQuality = sanitizeRecordQuality(String(q));
+  JsonVariant recordingObj = doc["recording"];
+  if (!recordingObj.isNull()) {
+    if (recordingObj["quality"].is<const char*>()) {
+      updated.recordQuality = sanitizeRecordQuality(String(recordingObj["quality"].as<const char*>()));
     }
-  }
-  if (doc["recording"].containsKey("interval_sec")) {
-    updated.recordIntervalSec = clampRecordInterval(doc["recording"]["interval_sec"].as<uint32_t>());
-  }
-  if (doc["recording"].containsKey("length_sec")) {
-    updated.recordLengthSec = doc["recording"]["length_sec"].as<uint32_t>();
+    if (recordingObj["interval_sec"].is<uint32_t>()) {
+      updated.recordIntervalSec = clampRecordInterval(recordingObj["interval_sec"].as<uint32_t>());
+    }
+    if (recordingObj["length_sec"].is<uint32_t>()) {
+      updated.recordLengthSec = recordingObj["length_sec"].as<uint32_t>();
+    }
   }
   updated.mdnsHost = sanitizeHostname(String(doc["device"]["mdns"] | updated.mdnsHost));
   updated.locationName = String(doc["device"]["location_name"] | updated.locationName);
